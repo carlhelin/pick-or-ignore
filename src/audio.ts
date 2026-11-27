@@ -1,5 +1,14 @@
 let audioContext: AudioContext | undefined;
 
+type AudioContextConstructor = new () => AudioContext;
+
+function getAudioContextConstructor(): AudioContextConstructor | undefined {
+  const browserWindow = window as typeof window & {
+    webkitAudioContext?: AudioContextConstructor;
+  };
+  return browserWindow.AudioContext ?? browserWindow.webkitAudioContext;
+}
+
 /** Note frequencies in Hz: a rising chime for correct, a falling tone for wrong. */
 const NOTES = {
   correct: [523, 659, 784],
@@ -14,8 +23,10 @@ const SILENT_GAIN = 0.0001;
 /** Plays a short Web Audio cue (DEV-MEDIA-002). Failures are logged, never thrown (DEV-MEDIA-003). */
 export function playFeedback(kind: "correct" | "wrong", muted: boolean): void {
   if (muted) return;
+  const AudioContextClass = getAudioContextConstructor();
+  if (!AudioContextClass) return;
   try {
-    const context = (audioContext ??= new AudioContext());
+    const context = (audioContext ??= new AudioContextClass());
     // Browsers may create the context suspended until a user gesture.
     if (context.state === "suspended") void context.resume();
     const startTime = context.currentTime;

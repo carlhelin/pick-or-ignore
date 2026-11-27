@@ -74,6 +74,13 @@ words. The action is “Next level” or “Play again” at the end of the game
 **UI-COMPLETE-003:** The modal action button receives focus when the modal
 opens.
 
+**UI-COMPLETE-004:** The final celebration shows completed words, clean words,
+wrong drops, and drop accuracy. It rates 10 or more clean words as "Great!",
+6 to 9 as "Good try!", and fewer than 6 as "Keep practicing!".
+
+**UI-COMPLETE-005:** The final celebration action is "Play again" and resets all
+score statistics.
+
 ## Accessibility
 
 **UI-A11Y-001:** Controls use visible focus rings and accessible names.

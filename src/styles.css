@@ -64,6 +64,7 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 16px;
   flex: 0 0 auto;
 }
@@ -599,6 +600,36 @@ h1 {
   font-weight: 900;
 }
 
+.score-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 25px;
+}
+
+.score-summary div {
+  padding: 12px;
+  border-radius: 14px;
+  background: #edf8f5;
+}
+
+.score-summary dt {
+  color: #66808a;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.score-summary dd {
+  margin: 4px 0 0;
+  color: #2d5563;
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.final-rating {
+  font-size: 24px;
+}
+
 .next-button {
   min-width: 170px;
   padding: 14px 24px;
@@ -682,6 +713,11 @@ h1 {
   .letter-slot {
     width: 58px;
     font-size: 36px;
+  }
+
+  .level-pill {
+    padding: 7px 9px;
+    font-size: 12px;
   }
 }
 

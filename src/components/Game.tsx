@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
 import { useGame } from "../game/useGame";
-import { isLastTrial } from "../game/gameState";
 import { buildSlots } from "../game/rules";
 import type { GameData } from "../types";
 import { BubbleMachine } from "./BubbleMachine";
@@ -69,11 +68,14 @@ export function Game({ data, random }: GameProps) {
 
         {phase !== "playing" && (
           <CompletionDialog
-            variant={phase === "levelComplete" ? "level" : "word"}
+            variant={phase === "gameComplete" ? "game" : phase === "levelComplete" ? "level" : "word"}
             word={trial.word}
             levelId={trial.level_id}
             levelWords={state.levelWords}
-            isFinalLevel={isLastTrial(state)}
+            completedWords={state.completedWords}
+            cleanWords={state.cleanWords}
+            correctDrops={state.correctDrops}
+            wrongDrops={state.wrongDrops}
             onContinue={actions.continueGame}
           />
         )}

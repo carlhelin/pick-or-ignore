@@ -35,7 +35,7 @@ describe("gameReducer level flow", () => {
     ), state);
   };
 
-  it("shows a recap after the last word of a level and restarts after the final level", () => {
+  it("shows a recap, final score, and restarts after the final level", () => {
     let state = run(createInitialState(data.trials.slice(0, 2)), { type: "toggleMachine" });
 
     state = run(solveWord(state), { type: "completeWord" });
@@ -47,6 +47,34 @@ describe("gameReducer level flow", () => {
     expect(state).toMatchObject({ phase: "levelComplete", levelWords: ["cat", "sun"] });
 
     state = run(state, { type: "continue" });
+    expect(state).toMatchObject({
+      phase: "gameComplete",
+      completedWords: 2,
+      cleanWords: 2,
+      correctDrops: 2,
+      wrongDrops: 0,
+    });
+
+    state = run(state, { type: "continue" });
     expect(state).toEqual(createInitialState(state.trials));
+  });
+
+  it("tracks wrong drops and excludes dirty words from the clean-word score", () => {
+    let state = createInitialState(data.trials.slice(0, 1));
+    state = run(
+      state,
+      { type: "spawnBubble", objectId: "letter-e", letter: "e", now: 0 },
+      { type: "popBubble", now: 0 },
+      { type: "startDrag", now: 0 },
+      { type: "dropLetter", position: 1 },
+    );
+    state = run(solveWord(state), { type: "completeWord" });
+
+    expect(state).toMatchObject({
+      completedWords: 1,
+      cleanWords: 0,
+      correctDrops: 1,
+      wrongDrops: 1,
+    });
   });
 });

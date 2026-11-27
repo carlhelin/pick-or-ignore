@@ -8,7 +8,7 @@ import { isCorrectDrop, isWordComplete, type FilledPositions } from "./rules";
  * deterministic and timers live only in `useGame`.
  */
 
-export type Phase = "playing" | "wordComplete" | "levelComplete";
+export type Phase = "playing" | "wordComplete" | "levelComplete" | "gameComplete";
 
 /**
  * The single bubble slot (DEV-BUBBLE-001). A bubble moves through:
@@ -30,13 +30,15 @@ export interface GameState {
   bubble: BubbleSlot;
   filled: FilledPositions;
   feedback: Feedback;
-  /** Increments on every drop so repeated identical feedback restarts its timer. */
   feedbackId: number;
-  /** Words completed in the current level, in completion order. */
   levelWords: readonly string[];
-  /** Earliest time the next bubble may spawn (DEV-BUBBLE-002). */
   nextSpawnAt: number;
   lastBubbleId: number;
+  completedWords: number;
+  cleanWords: number;
+  correctDrops: number;
+  wrongDrops: number;
+  wordHadWrongDrop: boolean;
 }
 
 export type GameAction =
@@ -66,6 +68,11 @@ export function createInitialState(trials: readonly TrialDefinition[]): GameStat
     levelWords: [],
     nextSpawnAt: 0,
     lastBubbleId: 0,
+    completedWords: 0,
+    cleanWords: 0,
+    correctDrops: 0,
+    wrongDrops: 0,
+    wordHadWrongDrop: false,
   };
 }
 
@@ -87,6 +94,7 @@ function startTrial(state: GameState, trialIndex: number, levelWords: readonly s
     feedback: "idle",
     levelWords,
     nextSpawnAt: 0,
+    wordHadWrongDrop: false,
   };
 }
 
@@ -101,9 +109,11 @@ function continueAfterDialog(state: GameState): GameState {
   }
 
   if (state.phase === "levelComplete") {
-    if (!nextTrial) return createInitialState(state.trials);
+    if (!nextTrial) return { ...state, phase: "gameComplete", bubble: EMPTY_BUBBLE };
     return startTrial(state, state.trialIndex + 1, []);
   }
+
+  if (state.phase === "gameComplete") return createInitialState(state.trials);
 
   return state;
 }
@@ -173,6 +183,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         filled: correct ? new Set(state.filled).add(action.position) : state.filled,
         feedback: correct ? "correct" : "wrong",
         feedbackId: state.feedbackId + 1,
+        correctDrops: state.correctDrops + (correct ? 1 : 0),
+        wrongDrops: state.wrongDrops + (correct ? 0 : 1),
+        wordHadWrongDrop: state.wordHadWrongDrop || !correct,
       };
     }
 
@@ -182,7 +195,14 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case "completeWord": {
       const trial = currentTrial(state);
       if (state.phase !== "playing" || !isWordComplete(trial, state.filled)) return state;
-      return { ...state, phase: "wordComplete", bubble: EMPTY_BUBBLE, levelWords: [...state.levelWords, trial.word] };
+      return {
+        ...state,
+        phase: "wordComplete",
+        bubble: EMPTY_BUBBLE,
+        levelWords: [...state.levelWords, trial.word],
+        completedWords: state.completedWords + 1,
+        cleanWords: state.cleanWords + (state.wordHadWrongDrop ? 0 : 1),
+      };
     }
 
     case "continue":

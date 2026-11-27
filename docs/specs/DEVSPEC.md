@@ -119,8 +119,16 @@ target slots are filled, the trial becomes complete after success feedback.
 filled-target state.
 
 **DEV-STATE-007:** The final trial in a level shows a recap of unique completed
-words. Continuing enters the next level or restarts after the final level. Restart
-returns to the initial state in place, without reloading the page.
+words. Continuing enters the next level or the final game celebration after the
+final level.
+
+**DEV-STATE-008:** The final summary tracks completed words, correct drops, wrong
+drops, and clean words completed without a wrong drop. Accuracy is correct drops
+divided by all letter drops. Ignored or expired bubbles do not count as drops.
+
+**DEV-STATE-009:** Final ratings use clean words: 10 or more is "Great!",
+6 to 9 is "Good try!", and fewer than 6 is "Keep practicing!". Play again
+returns to the initial state without reloading the page.
 
 ## Media and feedback
 
