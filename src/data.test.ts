@@ -30,4 +30,26 @@ describe("English game data", () => {
     await expect(loadGameData(createRequest, "file:")).resolves.toEqual(parseGameData(data));
     expect(createRequest).not.toHaveBeenCalled();
   });
+
+  it("loads CMS language data by the selected language", async () => {
+    const request = {
+      open: vi.fn(),
+      send: vi.fn(),
+      status: 200,
+      responseText: JSON.stringify(data),
+      onload: null,
+      onerror: null,
+    } as unknown as XMLHttpRequest;
+    vi.mocked(request.send).mockImplementation(() => {
+      request.onload?.(new ProgressEvent("load"));
+    });
+
+    await expect(loadGameData(() => request, "https:", "english")).resolves.toEqual(parseGameData(data));
+    expect(request.open).toHaveBeenCalledWith("GET", "lang/english/english.json", true);
+  });
+
+  it("rejects languages that are not packaged", async () => {
+    await expect(loadGameData(() => new XMLHttpRequest(), "https:", "spanish"))
+      .rejects.toThrow('Language "spanish" is not available.');
+  });
 });

@@ -118,6 +118,7 @@ export function parseGameData(value: unknown): GameData {
 export function loadGameData(
   createRequest: () => XMLHttpRequest = () => new XMLHttpRequest(),
   protocol: string = window.location.protocol,
+  language: string = new URLSearchParams(window.location.search).get("cr_lang") ?? "english",
 ): Promise<GameData> {
   if (protocol === "file:" && window.__PICK_OR_IGNORE_DATA__) {
     try {
@@ -127,9 +128,13 @@ export function loadGameData(
     }
   }
 
+  if (language !== "english") {
+    return Promise.reject(new Error(`Language "${language}" is not available.`));
+  }
+
   return new Promise((resolve, reject) => {
     const request = createRequest();
-    request.open("GET", "./data/english.json", true);
+    request.open("GET", `lang/${language}/english.json`, true);
     request.onload = () => {
       if (request.status !== 0 && request.status !== 200) {
         reject(new Error(`Could not load game data (HTTP ${request.status}).`));
