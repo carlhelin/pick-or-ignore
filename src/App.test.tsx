@@ -36,7 +36,10 @@ describe("Pick or Ignore", () => {
     expect(powerSwitch).toHaveAccessibleName("Turn bubble machine off");
 
     const bubble = await screen.findByRole("button", { name: "Pop bubble" });
+    expect(bubble).toHaveTextContent("a");
     fireEvent.click(bubble);
+    expect(document.querySelector(".bubble-pop")).toBeInTheDocument();
+    expect(document.querySelectorAll(".bubble-pop-particle")).toHaveLength(8);
     const letter = screen.getByRole("button", { name: "Drag letter a" });
     const slot = screen.getByLabelText("Empty position 2");
     vi.spyOn(document, "elementsFromPoint").mockReturnValue([slot]);

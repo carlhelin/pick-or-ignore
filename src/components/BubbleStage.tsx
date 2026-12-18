@@ -31,17 +31,29 @@ export function BubbleStage({ slot, reach, onPop, onDragStart, onDrop, onReturn 
           style={bubbleStyle}
           onClick={onPop}
         >
+          <span className="bubble-letter" aria-hidden="true">{slot.bubble.letter}</span>
           <span className="bubble-shine" />
         </button>
       )}
       {(slot.status === "revealed" || slot.status === "dragging") && (
-        <RevealedLetter
-          key={slot.bubble.id}
-          letter={slot.bubble.letter}
-          onDragStart={onDragStart}
-          onDrop={onDrop}
-          onReturn={onReturn}
-        />
+        <>
+          {slot.status === "revealed" && (
+            <span className="bubble-pop" key={`pop-${slot.bubble.id}`} aria-hidden="true">
+              <span className="bubble-pop-flash" />
+              <span className="bubble-pop-ring" />
+              {Array.from({ length: 8 }, (_, index) => (
+                <span className="bubble-pop-particle" key={index} />
+              ))}
+            </span>
+          )}
+          <RevealedLetter
+            key={slot.bubble.id}
+            letter={slot.bubble.letter}
+            onDragStart={onDragStart}
+            onDrop={onDrop}
+            onReturn={onReturn}
+          />
+        </>
       )}
     </div>
   );

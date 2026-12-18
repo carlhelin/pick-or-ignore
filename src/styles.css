@@ -137,6 +137,8 @@ h1 {
 .bubble {
   position: absolute;
   top: 88%;
+  display: grid;
+  place-items: center;
   --bubble-size: clamp(52px, 5vw, 64px);
   width: var(--bubble-size);
   aspect-ratio: 1;
@@ -152,6 +154,17 @@ h1 {
   left: 50%;
   animation: bubble-rise var(--bubble-lifetime, 4s) linear forwards;
   touch-action: manipulation;
+}
+
+.bubble-letter {
+  position: relative;
+  z-index: 2;
+  color: #35516f;
+  font-size: calc(var(--bubble-size) * .48);
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 2px 0 rgb(255 255 255 / 80%), 0 0 8px rgb(255 255 255 / 90%);
+  transform: rotate(2deg);
 }
 
 .bubble::after {
@@ -172,6 +185,82 @@ h1 {
   background: #fff;
   opacity: .9;
   transform: rotate(-35deg);
+}
+
+.bubble-pop {
+  position: absolute;
+  z-index: 7;
+  top: 38%;
+  left: 50%;
+  width: 92px;
+  height: 92px;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.bubble-pop-flash,
+.bubble-pop-ring,
+.bubble-pop-particle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+
+.bubble-pop-flash {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 255 255 / 95%) 0 18%, rgb(255 222 93 / 64%) 38%, transparent 70%);
+  transform: translate(-50%, -50%);
+  animation: bubble-pop-flash .46s ease-out forwards;
+}
+
+.bubble-pop-ring {
+  width: 58px;
+  height: 58px;
+  border: 5px solid #fff2a8;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgb(87 196 230 / 38%), 0 0 18px #fff;
+  animation: bubble-pop-ring .52s cubic-bezier(.16, .8, .32, 1) forwards;
+}
+
+.bubble-pop-particle {
+  --particle-x: 0px;
+  --particle-y: -62px;
+  width: 12px;
+  height: 12px;
+  border: 3px solid rgb(255 255 255 / 92%);
+  border-radius: 50% 50% 35% 50%;
+  background: #65cce7;
+  box-shadow: 0 0 8px rgb(255 255 255 / 80%);
+  animation: bubble-pop-particle .62s cubic-bezier(.12, .66, .3, 1) forwards;
+}
+
+.bubble-pop-particle:nth-of-type(4) { --particle-x: 44px; --particle-y: -44px; background: #f6b54b; animation-delay: 20ms; }
+.bubble-pop-particle:nth-of-type(5) { --particle-x: 62px; --particle-y: 0px; background: #b785e7; animation-delay: 35ms; }
+.bubble-pop-particle:nth-of-type(6) { --particle-x: 44px; --particle-y: 44px; background: #f38a93; animation-delay: 15ms; }
+.bubble-pop-particle:nth-of-type(7) { --particle-x: 0px; --particle-y: 62px; background: #6ed09b; animation-delay: 30ms; }
+.bubble-pop-particle:nth-of-type(8) { --particle-x: -44px; --particle-y: 44px; background: #f6b54b; }
+.bubble-pop-particle:nth-of-type(9) { --particle-x: -62px; --particle-y: 0px; background: #b785e7; animation-delay: 25ms; }
+.bubble-pop-particle:nth-of-type(10) { --particle-x: -44px; --particle-y: -44px; background: #f38a93; animation-delay: 40ms; }
+
+@keyframes bubble-pop-flash {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.25); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.55); }
+}
+
+@keyframes bubble-pop-ring {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(.45); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.85); }
+}
+
+@keyframes bubble-pop-particle {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(.3); }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--particle-x)), calc(-50% + var(--particle-y))) rotate(170deg) scale(.75);
+  }
 }
 
 @keyframes bubble-rise {
@@ -200,6 +289,16 @@ h1 {
   touch-action: none;
   user-select: none;
   z-index: 8;
+}
+
+.choice-letter:not(.is-dragging) {
+  animation: letter-reveal .44s cubic-bezier(.18, .89, .32, 1.35);
+}
+
+@keyframes letter-reveal {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.22) rotate(-8deg); }
+  55% { opacity: 1; transform: translate(-50%, -50%) scale(1.12) rotate(3deg); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0); }
 }
 
 /* The held button stays in place but invisible; .drag-ghost shows the tile. */
@@ -737,9 +836,14 @@ h1 {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .bubble-pop {
+    display: none;
+  }
+
   .picture-complete,
   .feedback-correct .letter-slot,
-  .feedback-wrong .letter-slot {
+  .feedback-wrong .letter-slot,
+  .choice-letter:not(.is-dragging) {
     animation: none;
   }
 }
